@@ -1,45 +1,38 @@
-# Next.js with TypeScript example
+# Crowdfunding with contributor approvals
 
-## How to use
+An Ethereum crowdfunding prototype where contributors vote on how a campaign spends its balance. A Next.js and TypeScript interface connects to two Solidity contracts through Web3.js. The factory creates campaigns, and each campaign holds its balance and records approvers and payment requests.
 
-Download the example [or clone the repo](https://github.com/mui/material-ui):
+**For testing only. Do not use real funds.**
 
-<!-- #default-branch-switch -->
+## How a payment is approved
 
-```sh
-curl https://codeload.github.com/mui/material-ui/tar.gz/master | tar -xz --strip=2  material-ui-master/examples/nextjs-with-typescript
-cd nextjs-with-typescript
-```
+[Campaign.sol](ethereum/contracts/Campaign.sol) defines the lifecycle of each request.
 
-Install it and run:
+1. The creator sets a minimum contribution in wei and becomes the campaign manager.
+2. A contribution must **exceed** the minimum for the sender to become an approver.
+3. Only the manager can propose a payment, specifying a description, amount and recipient. Contributors can then vote to approve the request.
+4. Once a pending request meets the approval threshold, the manager can finalize it. The contract transfers the requested amount to the recipient and marks the request complete.
 
-```sh
-npm install
-npm run dev
-```
+**Approval limits.** The way the contract counts participation can leave a payment request below the approval threshold even when all contributors support it. Funds may remain locked in the campaign. The contract has no campaign deadline, funding goal or automatic refund mechanism.
 
-or:
+## From the interface to the contracts
 
-<!-- #default-branch-switch -->
+- [Home](pages/index.tsx) loads campaign addresses with `getServerSideProps`. The [campaign pages](pages/campaigns) show balances, managers and requests. Forms support campaign creation, contributions and payment proposals.
+- [Web3 setup](ethereum/web3.js) requests accounts from an injected browser wallet when available and otherwise uses an HTTP provider. The [contract wrapper](ethereum/factory.js) converts contributions and payment amounts from ether to wei and sends transactions from the first account.
+- The [requests table](components/RequestsTable.tsx) shows approval counts and completion status. Its Approve and Finalize buttons call the corresponding contract methods. The contract enforces the permissions.
 
-[![Edit on StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/mui/material-ui/tree/master/examples/nextjs-with-typescript)
+## Explore locally
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/github/mui/material-ui/tree/master/examples/nextjs-with-typescript)
+[package.json](package.json) specifies Node.js 16.x. With dependencies installed, `npm test` runs the [Mocha suite](test/Campaign.test.js) on an in-memory Ganache provider. It uses the [checked-in contract artifacts](ethereum/build) and exercises campaign creation, contributions and a payment through finalization. Ganache supplies the test accounts.
 
-## The idea behind the example
+The Next.js development script is `npm run dev`. Server-side reads need an RPC endpoint and a deployed factory on the same network. [env.local.example](env.local.example) lists `INFURA_ADDRESS` and `FACTORY_CONTRACT_ADDRESS`. [next.config.js](next.config.js) has no explicit mapping of these variables into the browser bundle. Client-side transactions, deployment and test results are unverified.
 
-The project uses [Next.js](https://github.com/vercel/next.js), which is a framework for server-rendered React apps.
-It includes `@mui/material` and its peer dependencies, including `emotion`, the default style engine in MUI v5. If you prefer, you can [use styled-components instead](https://mui.com/guides/interoperability/#styled-components).
+### Deployment configuration in the local clone
 
-## The link component
+The configuration below is local to commit `5c463db`. It differs from the public version reviewed at `6c8df2b`.
 
-Next.js has [a custom Link component](https://nextjs.org/docs/api-reference/next/link).
-The example folder provides adapters for usage with MUI.
-More information [in the documentation](https://mui.com/guides/routing/#next-js).
+[ethereum/deploy.js](ethereum/deploy.js) reads `WALLET_MNEMONIC` and `INFURA_ADDRESS` from the Node process environment and stops if either is missing or blank. The standalone script has no Next.js environment loader. Keep wallet credentials out of source control and the browser.
 
-## What's next?
+## Credits
 
-<!-- #default-branch-switch -->
-
-You now have a working example project.
-You can head back to the documentation, continuing browsing it from the [templates](https://mui.com/getting-started/templates/) section.
+The interface builds on the [Material UI](https://github.com/mui/material-ui) Next.js with TypeScript example and uses Emotion for styling. The [site footer](components/Layout/footer.js) credits Oscar Luza.
