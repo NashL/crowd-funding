@@ -58,7 +58,7 @@ class CampaignParser {
         title: object.minimumContribution,
         subtitle: "Minimum Contribution (wei)",
         description:
-          "You must contribute at least this much wei to become an approver",
+          "Contribute more than this amount in wei to become an approver",
       },
       {
         title: object.requestsCount,
@@ -70,7 +70,7 @@ class CampaignParser {
         title: object.approversCount,
         subtitle: "Number of Approvers",
         description:
-          "Number of people who have already donated to this campaign",
+          "Number of distinct addresses that have contributed",
       },
       {
         title: web3.utils.fromWei(object.balance, "ether"),

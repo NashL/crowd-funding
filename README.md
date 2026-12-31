@@ -13,7 +13,7 @@ An Ethereum crowdfunding prototype where contributors vote on how a campaign spe
 3. Only the manager can propose a payment, specifying a description, amount and recipient. Contributors can then vote to approve the request.
 4. Once a pending request meets the approval threshold, the manager can finalize it. The contract transfers the requested amount to the recipient and marks the request complete.
 
-**Approval limits.** The way the contract counts participation can leave a payment request below the approval threshold even when all contributors support it. Funds may remain locked in the campaign. The contract has no campaign deadline, funding goal or automatic refund mechanism.
+Each contributing address counts once, even after multiple contributions. A payment requires approval from more than half of the current contributing addresses. The threshold can change as new contributors join. There is no deadline, funding goal or automatic refund mechanism. Funds can remain in a campaign.
 
 ## From the interface to the contracts
 
@@ -25,7 +25,7 @@ An Ethereum crowdfunding prototype where contributors vote on how a campaign spe
 
 [package.json](package.json) specifies Node.js 16.x. With dependencies installed, `npm test` runs the [Mocha suite](test/Campaign.test.js) on an in-memory Ganache provider. It uses the [checked-in contract artifacts](ethereum/build) and exercises campaign creation, contributions and a payment through finalization. Ganache supplies the test accounts.
 
-The Next.js development script is `npm run dev`. Server-side reads need an RPC endpoint and a deployed factory on the same network. [env.local.example](env.local.example) lists `INFURA_ADDRESS` and `FACTORY_CONTRACT_ADDRESS`. [next.config.js](next.config.js) has no explicit mapping of these variables into the browser bundle. Client-side transactions, deployment and test results are unverified.
+The Next.js development script is `npm run dev`. Server-side reads need an RPC endpoint and a deployed factory on the same network. [env.local.example](env.local.example) lists `INFURA_ADDRESS` and `FACTORY_CONTRACT_ADDRESS`. [next.config.js](next.config.js) has no explicit mapping of these variables into the browser bundle. Run `npm run compile_campaign` after changing the Solidity source to rebuild both artifacts before testing. Contract changes apply to new deployments only. Existing contracts, browser transactions and public deployments are unverified.
 
 ### Deployment configuration
 

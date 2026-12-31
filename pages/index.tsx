@@ -37,11 +37,8 @@ function Home({
             color="text.secondary"
             paragraph
           >
-            CrowdFunDing is a platform for gathering money from the public, which
-            circumvents traditional avenues of investment. Project creators
-            choose a deadline and a minimum funding goal. If the goal is not met
-            by the deadline, no funds are collected (a kind of assurance
-            contract)
+            Explore test campaigns and review payment requests. Contributors
+            vote on proposed payments. Use test funds only.
           </Typography>
         </Container>
       </Box>

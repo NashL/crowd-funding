@@ -55,8 +55,10 @@ contract Campaign {
     function contribute() public payable {
         require(msg.value > minimumContribution);
 
-        approvers[msg.sender] = true;
-        approversCount++;
+        if (!approvers[msg.sender]) {
+            approvers[msg.sender] = true;
+            approversCount++;
+        }
     }
 
     function createRequest(string memory description, uint value, address payable recipient) public managerRestricted {
@@ -70,7 +72,9 @@ contract Campaign {
     }
 
     function approveRequest(uint requestID) public  {
+        require(requestID < numRequests);
         Request storage request = requests[requestID];
+        require(!request.complete);
         require(approvers[msg.sender]);
         require(!request.approvals[msg.sender]);
 
@@ -79,6 +83,7 @@ contract Campaign {
     }
 
     function finalizeRequest(uint requestID) public managerRestricted {
+        require(requestID < numRequests);
         Request storage request = requests[requestID];
 
         require(request.approvalCount > (approversCount/2));
