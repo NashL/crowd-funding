@@ -17,7 +17,6 @@
 
 # misc
 .DS_Store
-*.pem
 
 # debug
 npm-debug.log*
@@ -25,11 +24,21 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 .idea/
 
 # vercel
 .vercel
+
+# Local configuration and private keys
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.copy
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519

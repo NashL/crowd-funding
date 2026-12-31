@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Inspect staged blobs without printing filenames, file contents or matches."""
+import os
+import re
+import subprocess
+import sys
+
+def git(*args):
+    return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+
+rules = [
+    rb"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----",
+    rb"\b(?:gh[pousr]_[\w]{24,}|github_pat_\w{20,}|AKIA[A-Z0-9]{16}|sk_live_\w{16,})\b",
+    rb"""["'\x60](?:[a-z]{3,8} ){11,23}[a-z]{3,8}["'\x60]""",
+    rb"""(?i)(?:mnemonic|api[_-]?key|access[_-]?token|secret[_-]?key|private[_-]?key)["']?\s*[:=]\s*["'][^"'\s]{12,}["']""",
+    rb"(?:infura\.io/v3/|alchemy\.com/v2/)[A-Za-z0-9_-]{12,}",
+]
+def check():
+    names = git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=AMT", "-z")
+    for name in names.split(b"\0"):
+        if not name:
+            continue
+        filename = os.path.basename(name).lower()
+        if filename not in (b".env.example", b".env.copy", b".env.sample", b".env.template"):
+            if re.fullmatch(rb"\.env(?:\..*)?|.*\.(?:pem|key|p12|pfx)|id_(?:rsa|ed25519)", filename):
+                return False
+        data = git("cat-file", "blob", b":" + name)
+        if any(re.search(rule, data) for rule in rules):
+            return False
+    return True
+
+try:
+    ok = check()
+except (OSError, subprocess.SubprocessError):
+    ok = False
+if not ok:
+    sys.exit("Commit blocked. Check staged files for private configuration or credentials. No values displayed.")

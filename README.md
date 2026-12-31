@@ -27,12 +27,14 @@ An Ethereum crowdfunding prototype where contributors vote on how a campaign spe
 
 The Next.js development script is `npm run dev`. Server-side reads need an RPC endpoint and a deployed factory on the same network. [env.local.example](env.local.example) lists `INFURA_ADDRESS` and `FACTORY_CONTRACT_ADDRESS`. [next.config.js](next.config.js) has no explicit mapping of these variables into the browser bundle. Client-side transactions, deployment and test results are unverified.
 
-### Deployment configuration in the local clone
-
-The configuration below is local to commit `5c463db`. It differs from the public version reviewed at `6c8df2b`.
+### Deployment configuration
 
 [ethereum/deploy.js](ethereum/deploy.js) reads `WALLET_MNEMONIC` and `INFURA_ADDRESS` from the Node process environment and stops if either is missing or blank. The standalone script has no Next.js environment loader. Keep wallet credentials out of source control and the browser.
 
 ## Credits
 
 The interface builds on the [Material UI](https://github.com/mui/material-ui) Next.js with TypeScript example and uses Emotion for styling. The [site footer](components/Layout/footer.js) credits Oscar Luza.
+
+## Local commit checks
+
+With Python 3 available, run `git config --local core.hooksPath .githooks` in a fresh clone to enable the [pre-commit check](.githooks/pre-commit). It checks staged files for common credential patterns and local configuration without printing matches. Review staged changes as well, since pattern checks can miss secrets.
